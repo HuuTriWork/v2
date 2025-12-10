@@ -1,0 +1,71 @@
+import requests, time, datetime, os, json, sys
+
+R = "\033[1;31m"
+G = "\033[1;32m"
+Y = "\033[1;33m"
+B = "\033[1;34m"
+C = "\033[1;36m"
+W = "\033[1;37m"
+
+os.system("cls" if os.name == "nt" else "clear")
+print(f"{C}✨ Newbie Viết Code 2025 ✨{W}")
+key = input(f"{Y}🔑 Nhập Key (https://like.vn/docs/api): {W}")
+link = input(f"{Y}🔗 Nhập Link Hoặc UID Facebook (https://facebook.com/<uid>): {W}")
+delay = int(input(f"{Y}⏱ Nhập Delay (180s): {W}"))
+
+def loading():
+    ani = [".","..","...",".","..","...",".","..","...",]
+    for x in ani:
+        sys.stdout.write(f"\r{G}Đang gửi yêu cầu {x}{W}")
+        sys.stdout.flush()
+        time.sleep(0.15)
+    print()
+
+def countdown(t):
+    while t:
+        mins, secs = divmod(t, 60)
+        timer = f"{Y}⏳ Đang chờ {mins:02d}:{secs:02d}{W}"
+        sys.stdout.write(f"\r{timer}")
+        sys.stdout.flush()
+        time.sleep(1)
+        t -= 1
+    print()
+
+def followfb(key, link):
+    headers = {
+        'accept': 'application/json',
+        'api-token': key,
+        'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        'user-agent': 'Mozilla/5.0',
+    }
+
+    data = {
+        'objectId': link.replace("https://facebook.com/", ""),
+        'server_order': '8',
+        'free': '1',
+        'amount': '10'
+    }
+
+    return requests.post('https://like.vn/api/mua-follow-facebook/order', headers=headers, data=data)
+
+start = time.time()
+os.system("cls" if os.name == "nt" else "clear")
+print(f"{C}🛑 Nhấn Ctrl + C để dừng 🛑{W}\n")
+
+try:
+    while True:
+        loading()
+        resp = followfb(key, link)
+        print(f"\n{B}📌 Thời gian: {datetime.datetime.now()}{W}")
+        print(f"🔁 Status Code: {G}{resp.status_code}{W}")
+        try:
+            parsed = json.loads(resp.text)
+            print(f"📩 Response: {C}{json.dumps(parsed, ensure_ascii=False)}{W}")
+        except:
+            print(f"📩 Response: {R}{resp.text}{W}")
+        elapsed = int(time.time() - start)
+        print(f"⏳ Uptime: {G}{str(datetime.timedelta(seconds=elapsed))}{W}\n")
+        countdown(delay)
+
+except KeyboardInterrupt:
+    print(f"\n{R}❤️ HẸN GẶP LẠI! ❤️{W}")
